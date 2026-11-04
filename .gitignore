@@ -1,6 +1,7 @@
 # Fichiers générés par la compilation
 build/
 visualizer
+visualizer.exe
 *.o
 *.d
 *.dSYM/

@@ -21,6 +21,16 @@ make RAYLIB=/chemin/vers/raylib
 ./visualizer chemin/vers/morceau.mp3
 ```
 
+**Windows** : installer [MSYS2](https://www.msys2.org), ouvrir le terminal
+**MSYS2 UCRT64**, puis :
+
+```bash
+pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-raylib make
+cd /c/chemin/vers/music_visualizer
+make
+./visualizer.exe chemin/vers/morceau.mp3
+```
+
 On peut aussi lancer sans argument et **glisser un fichier** `.mp3`, `.wav` ou `.ogg` dans la fenêtre.
 
 ## Commandes
