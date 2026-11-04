@@ -1,25 +1,43 @@
-# Makefile du visualiseur musical 3D (macOS, Raylib via Homebrew)
-#   make        -> compile l'exécutable "visualizer"
-#   make clean  -> supprime les fichiers générés
+# Makefile du visualiseur musical 3D (macOS ou Linux, avec Raylib 5.5)
+#
+#   make                 compile l'exécutable "visualizer"
+#   make run             compile puis lance (MUSIQUE=chemin/vers/morceau.mp3 en option)
+#   make clean           supprime les fichiers générés
+#
+# Raylib est cherché dans /opt/homebrew (macOS, Homebrew) ou /usr/local (Linux).
+# Ailleurs : make RAYLIB=/chemin/vers/raylib
+
+EXE = visualizer
+SRC = $(wildcard src/*.c) lib/kissfft/kiss_fft.c lib/kissfft/kiss_fftr.c
+OBJ = $(patsubst %.c,build/%.o,$(SRC))
+
+ifeq ($(shell uname -s),Darwin)
+    RAYLIB ?= /opt/homebrew
+    LIBS    = -lraylib -framework IOKit -framework Cocoa -framework OpenGL
+else
+    RAYLIB ?= /usr/local
+    LIBS    = -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+endif
 
 CC      = cc
-CFLAGS  = -std=gnu11 -O2 -Wall -Wextra -I/opt/homebrew/include
-LDFLAGS = -L/opt/homebrew/lib -lraylib -lm \
-          -framework IOKit -framework Cocoa -framework OpenGL
-
-SRC = main.c kiss_fft.c kiss_fftr.c
-OBJ = $(SRC:.c=.o)
-EXE = visualizer
+CFLAGS  = -std=gnu11 -O2 -Wall -Wextra -MMD -MP -I$(RAYLIB)/include -Ilib/kissfft
+LDFLAGS = -L$(RAYLIB)/lib
 
 all: $(EXE)
 
 $(EXE): $(OBJ)
-	$(CC) $(OBJ) -o $(EXE) $(LDFLAGS)
+	$(CC) $(OBJ) -o $@ $(LDFLAGS) $(LIBS)
 
-%.o: %.c
+build/%.o: %.c
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-clean:
-	rm -f $(OBJ) $(EXE)
+run: $(EXE)
+	./$(EXE) $(MUSIQUE)
 
-.PHONY: all clean
+clean:
+	rm -rf build $(EXE)
+
+-include $(OBJ:.o=.d)
+
+.PHONY: all run clean

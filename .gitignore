@@ -1,3 +1,12 @@
-*.o
+# Fichiers générés par la compilation
+build/
 visualizer
+*.o
+*.d
+*.dSYM/
+
+# Fichiers système et d'éditeur
 .DS_Store
+.vscode/
+.idea/
+*.swp
